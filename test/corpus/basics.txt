@@ -1,0 +1,115 @@
+==================
+Module, imports, and function with contracts
+==================
+
+module demo
+import std.io
+import math.geometry as geo
+pub import math.geometry.{Point, norm2}
+
+pub const MAX: Int = 1_000_000
+
+fn divide(a: Int, b: Int) -> Int
+  requires b != 0
+  ensures result == a / b
+{
+  a / b
+}
+
+---
+
+(source_file
+  (module_declaration
+    name: (module_path
+      (identifier)))
+  (import_declaration
+    path: (module_path
+      (identifier)
+      (identifier)))
+  (import_declaration
+    path: (module_path
+      (identifier)
+      (identifier))
+    alias: (identifier))
+  (import_declaration
+    (visibility)
+    path: (module_path
+      (identifier)
+      (identifier))
+    (import_list
+      name: (identifier)
+      name: (identifier)))
+  (const_item
+    (visibility)
+    name: (identifier)
+    type: (type_identifier_path
+      (identifier))
+    value: (integer_literal))
+  (function_item
+    name: (identifier)
+    parameters: (parameters
+      (parameter
+        pattern: (pattern
+          (identifier_pattern
+            (identifier)))
+        type: (type_identifier_path
+          (identifier)))
+      (parameter
+        pattern: (pattern
+          (identifier_pattern
+            (identifier)))
+        type: (type_identifier_path
+          (identifier))))
+    return_type: (type_identifier_path
+      (identifier))
+    (contract_clause
+      condition: (binary_expression
+        left: (identifier)
+        right: (integer_literal)))
+    (contract_clause
+      condition: (binary_expression
+        left: (identifier)
+        right: (binary_expression
+          left: (identifier)
+          right: (identifier))))
+    body: (block
+      (binary_expression
+        left: (identifier)
+        right: (identifier)))))
+
+==================
+Nested block comments and Unicode identifiers
+==================
+
+/* outer /* inner */ outer */
+fn 計算(基準: Int) -> Int {
+  let mut 温度 = 基準
+  温度 += 0x10
+  温度
+}
+
+---
+
+(source_file
+  (block_comment)
+  (function_item
+    name: (identifier)
+    parameters: (parameters
+      (parameter
+        pattern: (pattern
+          (identifier_pattern
+            (identifier)))
+        type: (type_identifier_path
+          (identifier))))
+    return_type: (type_identifier_path
+      (identifier))
+    body: (block
+      (let_statement
+        pattern: (pattern
+          (identifier_pattern
+            (identifier)))
+        value: (identifier))
+      (assignment_statement
+        left: (identifier)
+        right: (integer_literal))
+      (identifier))))

@@ -1,0 +1,215 @@
+==================
+Async, defer, raw strings, pipeline, match, and patterns
+==================
+
+async fn fetch(url: String) -> Result[String, String] effects { Async, Network, Console } {
+  defer { println("done") }
+  errdefer { println("failed") }
+  let raw = r#"C:\dir\file "ok""#
+  let multi = """
+hello
+world
+"""
+  let x = 1 |> add(2)
+  match x {
+    n if n > 0 => Ok(raw),
+    _ => Err(multi),
+  }
+}
+
+---
+
+(source_file
+  (function_item
+    (function_modifiers)
+    name: (identifier)
+    parameters: (parameters
+      (parameter
+        pattern: (pattern
+          (identifier_pattern
+            (identifier)))
+        type: (type_identifier_path
+          (identifier))))
+    return_type: (generic_type
+      name: (type_identifier_path
+        (identifier))
+      arguments: (type_arguments
+        (type_identifier_path
+          (identifier))
+        (type_identifier_path
+          (identifier))))
+    (effects_clause
+      (effect_entry
+        (path
+          (identifier)))
+      (effect_entry
+        (path
+          (identifier)))
+      (effect_entry
+        (path
+          (identifier))))
+    body: (block
+      (defer_statement
+        body: (block
+          (call_expression
+            function: (identifier)
+            arguments: (arguments
+              (argument
+                (string_literal
+                  (string_content)))))))
+      (errdefer_statement
+        body: (block
+          (call_expression
+            function: (identifier)
+            arguments: (arguments
+              (argument
+                (string_literal
+                  (string_content)))))))
+      (let_statement
+        pattern: (pattern
+          (identifier_pattern
+            (identifier)))
+        value: (raw_string_literal))
+      (let_statement
+        pattern: (pattern
+          (identifier_pattern
+            (identifier)))
+        value: (multiline_string_literal))
+      (let_statement
+        pattern: (pattern
+          (identifier_pattern
+            (identifier)))
+        value: (binary_expression
+          left: (integer_literal)
+          right: (call_expression
+            function: (identifier)
+            arguments: (arguments
+              (argument
+                (integer_literal))))))
+      (match_expression
+        value: (identifier)
+        body: (match_block
+          (match_arm
+            pattern: (pattern
+              (identifier_pattern
+                (identifier)))
+            guard: (binary_expression
+              left: (identifier)
+              right: (integer_literal))
+            value: (call_expression
+              function: (identifier)
+              arguments: (arguments
+                (argument
+                  (identifier)))))
+          (match_arm
+            pattern: (pattern
+              (wildcard_pattern))
+            value: (call_expression
+              function: (identifier)
+              arguments: (arguments
+                (argument
+                  (identifier))))))))))
+
+==================
+Physical dimension types, for invariants, quantifiers, and contextual keywords
+==================
+
+fn calc(n: Int) -> Quantity[F64, Meter ^ 2]
+  requires forall i: Int :: i >= 0 ==> i <= n
+{
+  let local = 0
+  let exact = Quantity[F64, Siemens / Meter](2.0)
+  for i in 0..<n
+    invariant i >= 0
+  {
+    let _ = local + i
+  }
+  Quantity[F64, Meter ^ 2](exact.value())
+}
+
+---
+
+(source_file
+  (function_item
+    name: (identifier)
+    parameters: (parameters
+      (parameter
+        pattern: (pattern
+          (identifier_pattern
+            (identifier)))
+        type: (type_identifier_path
+          (identifier))))
+    return_type: (generic_type
+      name: (type_identifier_path
+        (identifier))
+      arguments: (type_arguments
+        (type_identifier_path
+          (identifier))
+        (dimension_type
+          (type_identifier_path
+            (identifier))
+          (integer_literal))))
+    (contract_clause
+      condition: (quantifier_expression
+        binding: (identifier)
+        type: (type_identifier_path
+          (identifier))
+        body: (binary_expression
+          left: (binary_expression
+            left: (identifier)
+            right: (integer_literal))
+          right: (binary_expression
+            left: (identifier)
+            right: (identifier)))))
+    body: (block
+      (let_statement
+        pattern: (pattern
+          (identifier_pattern
+            (identifier)))
+        value: (integer_literal))
+      (let_statement
+        pattern: (pattern
+          (identifier_pattern
+            (identifier)))
+        value: (call_expression
+          function: (index_expression
+            value: (identifier)
+            index: (identifier)
+            index: (binary_expression
+              left: (identifier)
+              right: (identifier)))
+          arguments: (arguments
+            (argument
+              (float_literal)))))
+      (for_expression
+        pattern: (pattern
+          (identifier_pattern
+            (identifier)))
+        iterable: (range_expression
+          start: (integer_literal)
+          end: (identifier))
+        (invariant_clause
+          condition: (binary_expression
+            left: (identifier)
+            right: (integer_literal)))
+        body: (block
+          (let_statement
+            pattern: (pattern
+              (wildcard_pattern))
+            value: (binary_expression
+              left: (identifier)
+              right: (identifier)))))
+      (call_expression
+        function: (index_expression
+          value: (identifier)
+          index: (identifier)
+          index: (binary_expression
+            left: (identifier)
+            right: (integer_literal)))
+        arguments: (arguments
+          (argument
+            (call_expression
+              function: (field_expression
+                value: (identifier)
+                field: (identifier))
+              arguments: (arguments))))))))

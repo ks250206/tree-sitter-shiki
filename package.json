@@ -1,0 +1,23 @@
+{
+  "name": "tree-sitter-shiki",
+  "version": "0.1.0",
+  "description": "Tree-sitter grammar for the Shiki programming language",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ks250206/tree-sitter-shiki.git"
+  },
+  "keywords": [
+    "tree-sitter",
+    "parser",
+    "shiki",
+    "shiki-lang"
+  ],
+  "scripts": {
+    "generate": "tree-sitter generate",
+    "test": "tree-sitter test"
+  },
+  "devDependencies": {
+    "tree-sitter-cli": "^0.25.0"
+  }
+}

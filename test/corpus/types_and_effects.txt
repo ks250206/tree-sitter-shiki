@@ -1,0 +1,142 @@
+==================
+Structs, tuple structs, affine, newtype, enum, trait, impl, effect
+==================
+
+@derive(Eq, Hash)
+pub struct Point {
+  pub x: F64,
+  pub y: F64,
+  invariant x >= 0.0
+}
+
+affine struct Token(Int)
+struct Marker
+
+pub newtype Percent = Int where self >= 0 && self <= 100
+
+pub affine enum Slot[T] {
+  Full(T),
+  Vacant,
+}
+
+effect Ask(x: Int) -> Int
+
+trait Area {
+  fn area(local self: Self) -> F64
+}
+
+impl Area for Point {
+  fn area(local self: Self) -> F64 {
+    self.x * self.y
+  }
+}
+
+---
+
+(source_file
+  (struct_item
+    (attribute
+      name: (identifier)
+      arguments: (attribute_arguments
+        (identifier)
+        (identifier)))
+    (visibility)
+    name: (type_identifier)
+    body: (field_declaration_list
+      (field_declaration
+        (visibility)
+        name: (identifier)
+        type: (type_identifier_path
+          (identifier)))
+      (field_declaration
+        (visibility)
+        name: (identifier)
+        type: (type_identifier_path
+          (identifier)))
+      (invariant_clause
+        condition: (binary_expression
+          left: (identifier)
+          right: (float_literal)))))
+  (struct_item
+    name: (type_identifier)
+    body: (tuple_field_list
+      type: (type_identifier_path
+        (identifier))))
+  (struct_item
+    name: (type_identifier))
+  (newtype_item
+    (visibility)
+    name: (type_identifier)
+    type: (type_identifier_path
+      (identifier))
+    predicate: (binary_expression
+      left: (binary_expression
+        left: (identifier)
+        right: (integer_literal))
+      right: (binary_expression
+        left: (identifier)
+        right: (integer_literal))))
+  (enum_item
+    (visibility)
+    name: (type_identifier)
+    type_parameters: (type_parameters
+      (type_parameter
+        name: (identifier)))
+    body: (enum_variant_list
+      (enum_variant
+        name: (type_identifier)
+        (tuple_field_list
+          type: (type_identifier_path
+            (identifier))))
+      (enum_variant
+        name: (type_identifier))))
+  (effect_item
+    name: (type_identifier)
+    parameters: (parameters
+      (parameter
+        pattern: (pattern
+          (identifier_pattern
+            (identifier)))
+        type: (type_identifier_path
+          (identifier))))
+    return_type: (type_identifier_path
+      (identifier)))
+  (trait_item
+    name: (type_identifier)
+    body: (trait_body
+      (function_item
+        name: (identifier)
+        parameters: (parameters
+          (parameter
+            pattern: (pattern
+              (identifier_pattern
+                (identifier)))
+            type: (type_identifier_path
+              (identifier))))
+        return_type: (type_identifier_path
+          (identifier)))))
+  (impl_item
+    target: (type_identifier_path
+      (identifier))
+    type: (type_identifier_path
+      (identifier))
+    body: (impl_body
+      (function_item
+        name: (identifier)
+        parameters: (parameters
+          (parameter
+            pattern: (pattern
+              (identifier_pattern
+                (identifier)))
+            type: (type_identifier_path
+              (identifier))))
+        return_type: (type_identifier_path
+          (identifier))
+        body: (block
+          (binary_expression
+            left: (field_expression
+              value: (identifier)
+              field: (identifier))
+            right: (field_expression
+              value: (identifier)
+              field: (identifier))))))))
