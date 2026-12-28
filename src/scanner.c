@@ -6,6 +6,7 @@ enum TokenType {
   BLOCK_COMMENT,
   RAW_STRING,
   MULTILINE_STRING,
+  NEWLINE,
 };
 
 void *tree_sitter_shiki_external_scanner_create(void) { return NULL; }
@@ -148,8 +149,57 @@ static bool scan_multiline_string(TSLexer *lexer) {
 bool tree_sitter_shiki_external_scanner_scan(void *payload, TSLexer *lexer, const bool *valid_symbols) {
   (void)payload;
 
+  bool newline = false;
   while (is_space(lexer->lookahead)) {
+    if (lexer->lookahead == '\n' || lexer->lookahead == '\r') newline = true;
     skip(lexer);
+  }
+
+  // A line break ends a statement or match arm. Only report it where the next
+  // line could otherwise be read as a continuation: a call, an index, a binary
+  // minus, a range or an implicit `.Variant`.
+  if (newline && valid_symbols[NEWLINE]) {
+    lexer->mark_end(lexer);
+    while (lexer->lookahead == '/') {
+      advance(lexer);
+      if (lexer->lookahead == '*') {
+        // A block comment comes first; the scan after it sees the next break.
+        if (!valid_symbols[BLOCK_COMMENT]) return false;
+        advance(lexer);
+        uint32_t depth = 1;
+        while (depth > 0 && !lexer->eof(lexer)) {
+          int32_t c = lexer->lookahead;
+          advance(lexer);
+          if (c == '/' && lexer->lookahead == '*') {
+            advance(lexer);
+            depth++;
+          } else if (c == '*' && lexer->lookahead == '/') {
+            advance(lexer);
+            depth--;
+          }
+        }
+        if (depth != 0) return false;
+        lexer->mark_end(lexer);
+        lexer->result_symbol = BLOCK_COMMENT;
+        return true;
+      }
+      if (lexer->lookahead != '/') return false;
+      while (!lexer->eof(lexer) && lexer->lookahead != '\n') advance(lexer);
+      while (is_space(lexer->lookahead)) advance(lexer);
+    }
+    bool ends = false;
+    if (lexer->lookahead == '(' || lexer->lookahead == '[') {
+      ends = true;
+    } else if (lexer->lookahead == '-') {
+      advance(lexer);
+      ends = lexer->lookahead != '>' && lexer->lookahead != '=';
+    } else if (lexer->lookahead == '.') {
+      advance(lexer);
+      ends = lexer->lookahead == '.' || (lexer->lookahead >= 'A' && lexer->lookahead <= 'Z');
+    }
+    if (!ends) return false;
+    lexer->result_symbol = NEWLINE;
+    return true;
   }
 
   if (valid_symbols[BLOCK_COMMENT] && lexer->lookahead == '/') {

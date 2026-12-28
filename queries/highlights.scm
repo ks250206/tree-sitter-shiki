@@ -8,6 +8,8 @@
 (raw_string_literal) @string
 (escape_sequence) @string.escape
 (char_literal) @character
+(format_string) @string
+(format_specifier) @string.special
 (integer_literal) @number
 (float_literal) @number.float
 (boolean_literal) @boolean
@@ -16,6 +18,12 @@
 (string_interpolation
   "${" @punctuation.special
   "}" @punctuation.special)
+
+(format_interpolation
+  "{" @punctuation.special
+  "}" @punctuation.special)
+
+(let_chain_operator) @keyword
 
 ; Attributes
 (attribute
@@ -28,6 +36,7 @@
 
 ; Keywords
 (visibility) @keyword
+(visibility ["pub" "pkg"] @keyword)
 
 [
   "module"
@@ -62,6 +71,10 @@
   "invariant"
   "theorem"
   "axiom"
+  "derive"
+  "attributes"
+  "linear"
+  "once"
   "by"
   "forall"
   "exists"
@@ -174,7 +187,7 @@
   "+" "-" "*" "/" "%" "**"
   "==" "!=" "<" "<=" ">" ">="
   "&&" "||" "!" "~" "&" "|" "^" "<<" ">>"
-  "=" "+=" "-=" "*=" "/=" "%=" "&=" "|=" "^=" "<<=" ">>="
+  "=" "+=" "-=" "*=" "/=" "%=" "&=" "|=" "^=" "<<=" ">>=" ".="
   "->" "=>" "<-" "|>" "??" "?." "?" "==>" ".." "..<" "..=" "is"
 ] @operator
 
