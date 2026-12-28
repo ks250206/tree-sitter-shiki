@@ -1,0 +1,127 @@
+==================
+Newline-separated match arms and statements
+==================
+fn f(x: Option[Int]) -> Int {
+  let y = g
+  (1, 2)
+  match x {
+    Some(v) => v
+    None => 0
+    .Other => -1
+  }
+}
+---
+
+(source_file
+  (function_item
+    (identifier)
+    (parameters
+      (parameter
+        (pattern
+          (identifier_pattern
+            (identifier)))
+        (generic_type
+          (type_identifier_path
+            (identifier))
+          (type_arguments
+            (type_identifier_path
+              (identifier))))))
+    (type_identifier_path
+      (identifier))
+    (block
+      (let_statement
+        (pattern
+          (identifier_pattern
+            (identifier)))
+        (identifier))
+      (tuple_expression
+        (integer_literal)
+        (integer_literal))
+      (match_expression
+        (identifier)
+        (match_block
+          (match_arm
+            (pattern
+              (variant_pattern
+                (path
+                  (identifier))
+                (pattern
+                  (identifier_pattern
+                    (identifier)))))
+            (identifier))
+          (match_arm
+            (pattern
+              (identifier_pattern
+                (identifier)))
+            (integer_literal))
+          (match_arm
+            (pattern
+              (variant_pattern
+                (implicit_variant_expression
+                  (identifier))))
+            (unary_expression
+              (integer_literal))))))))
+
+==================
+Format strings, defaults, update operator and let chains
+==================
+fn f() {
+  xs .= push(f"{a:.4} {{b}}")
+  let o = Opts { .. }
+  if let Some(x) = a && x > 0 && let Some(y) = b { y }
+}
+---
+
+(source_file
+  (function_item
+    (identifier)
+    (parameters)
+    (block
+      (assignment_statement
+        (identifier)
+        (call_expression
+          (identifier)
+          (arguments
+            (argument
+              (format_string
+                (format_interpolation
+                  (identifier)
+                  (format_specifier))
+                (string_content)
+                (escape_sequence)
+                (string_content)
+                (escape_sequence))))))
+      (let_statement
+        (pattern
+          (identifier_pattern
+            (identifier)))
+        (struct_literal
+          (path
+            (identifier))
+          (base_field_initializer)))
+      (if_expression
+        (if_condition
+          (let_condition
+            (pattern
+              (variant_pattern
+                (path
+                  (identifier))
+                (pattern
+                  (identifier_pattern
+                    (identifier)))))
+            (binary_expression
+              (identifier)
+              (binary_expression
+                (identifier)
+                (integer_literal))))
+          (let_chain_operator)
+          (pattern
+            (variant_pattern
+              (path
+                (identifier))
+              (pattern
+                (identifier_pattern
+                  (identifier)))))
+          (identifier))
+        (block
+          (identifier))))))
