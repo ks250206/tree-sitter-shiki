@@ -1,0 +1,188 @@
+==================
+Postfix await expressions
+==================
+async fn fetch_body(url: String) -> Result[String, String] effects { Async, Network } {
+  let resp = get(url).await?
+  let text = resp.read().await
+  Ok(text)
+}
+---
+
+(source_file
+  (function_item
+    (function_modifiers)
+    (identifier)
+    (parameters
+      (parameter
+        (pattern
+          (identifier_pattern
+            (identifier)))
+        (type_identifier_path
+          (identifier))))
+    (generic_type
+      (type_identifier_path
+        (identifier))
+      (type_arguments
+        (type_identifier_path
+          (identifier))
+        (type_identifier_path
+          (identifier))))
+    (effects_clause
+      (effect_entry
+        (path
+          (identifier)))
+      (effect_entry
+        (path
+          (identifier))))
+    (block
+      (let_statement
+        (pattern
+          (identifier_pattern
+            (identifier)))
+        (try_expression
+          (await_expression
+            (call_expression
+              (identifier)
+              (arguments
+                (argument
+                  (identifier)))))))
+      (let_statement
+        (pattern
+          (identifier_pattern
+            (identifier)))
+        (await_expression
+          (call_expression
+            (field_expression
+              (identifier)
+              (identifier))
+            (arguments))))
+      (call_expression
+        (identifier)
+        (arguments
+          (argument
+            (identifier)))))))
+
+==================
+Trait and function effect parameters and effect rows
+==================
+trait Handler[effect e] {
+  async fn handle(self, req: Request) -> Response effects { Async | e }
+}
+
+impl Handler[{ Database, Random }] for Read {
+  async fn handle(self, req: Request) -> Response effects { Async, Database, Random } {
+    ok()
+  }
+}
+
+fn mount[effect e](h: dyn Handler[e], pure: dyn Handler[{}]) effects { e } {
+  h
+}
+---
+
+(source_file
+  (trait_item
+    (type_identifier)
+    (type_parameters
+      (type_parameter
+        (identifier)))
+    (trait_body
+      (function_item
+        (function_modifiers)
+        (identifier)
+        (parameters
+          (parameter
+            (pattern
+              (identifier_pattern
+                (identifier))))
+          (parameter
+            (pattern
+              (identifier_pattern
+                (identifier)))
+            (type_identifier_path
+              (identifier))))
+        (type_identifier_path
+          (identifier))
+        (effects_clause
+          (effect_entry
+            (path
+              (identifier)))
+          (identifier)))))
+  (impl_item
+    (generic_type
+      (type_identifier_path
+        (identifier))
+      (type_arguments
+        (effect_row
+          (effect_entry
+            (path
+              (identifier)))
+          (effect_entry
+            (path
+              (identifier))))))
+    (type_identifier_path
+      (identifier))
+    (impl_body
+      (function_item
+        (function_modifiers)
+        (identifier)
+        (parameters
+          (parameter
+            (pattern
+              (identifier_pattern
+                (identifier))))
+          (parameter
+            (pattern
+              (identifier_pattern
+                (identifier)))
+            (type_identifier_path
+              (identifier))))
+        (type_identifier_path
+          (identifier))
+        (effects_clause
+          (effect_entry
+            (path
+              (identifier)))
+          (effect_entry
+            (path
+              (identifier)))
+          (effect_entry
+            (path
+              (identifier))))
+        (block
+          (call_expression
+            (identifier)
+            (arguments))))))
+  (function_item
+    (identifier)
+    (type_parameters
+      (type_parameter
+        (identifier)))
+    (parameters
+      (parameter
+        (pattern
+          (identifier_pattern
+            (identifier)))
+        (dyn_type
+          (generic_type
+            (type_identifier_path
+              (identifier))
+            (type_arguments
+              (type_identifier_path
+                (identifier))))))
+      (parameter
+        (pattern
+          (identifier_pattern
+            (identifier)))
+        (dyn_type
+          (generic_type
+            (type_identifier_path
+              (identifier))
+            (type_arguments
+              (effect_row))))))
+    (effects_clause
+      (effect_entry
+        (path
+          (identifier))))
+    (block
+      (identifier))))

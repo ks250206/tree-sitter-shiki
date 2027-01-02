@@ -85,6 +85,7 @@ module.exports = grammar({
     [$.function_modifiers, $.closure_expression],
     [$.use_statement, $._ident],
     [$.implicit_variant_expression, $._dot_variant_brace],
+    [$.effect_row, $.block],
   ],
 
   rules: {
@@ -510,6 +511,7 @@ module.exports = grammar({
 
     type_parameter: $ => choice(
       seq('const', field('name', $.identifier), ':', field('type', $._type)),
+      seq('effect', field('name', $.identifier)),
       seq(field('name', $.identifier), optional(seq(':', $.trait_bounds))),
     ),
 
@@ -522,12 +524,20 @@ module.exports = grammar({
       '[',
       commaSep1(choice(
         $._type,
+        $.effect_row,
         $.associated_type_binding,
         $.integer_literal,
         $.boolean_literal,
         seq($.path, '(', commaSep($._expression), ')'),
       )),
       ']',
+    ),
+
+    effect_row: $ => seq(
+      '{',
+      commaSep($.effect_entry),
+      optional(seq('|', field('row', $.identifier))),
+      '}',
     ),
 
     associated_type_binding: $ => seq(
@@ -873,7 +883,10 @@ module.exports = grammar({
     break_expression: $ => prec.right(seq('break', optional($.label), optional($._expression))),
     continue_expression: $ => prec.right(seq('continue', optional($.label))),
     yield_expression: $ => prec.right(seq('yield', $._expression)),
-    await_expression: $ => prec.right(PREC.UNARY, seq('await', $._expression)),
+    await_expression: $ => choice(
+      prec.right(PREC.UNARY, seq('await', $._expression)),
+      prec(PREC.FIELD, seq(field('value', $._expression), '.', 'await')),
+    ),
 
     // Operators
 
